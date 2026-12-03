@@ -1,0 +1,8 @@
+pandas<3
+pyarrow
+scikit-learn
+xgboost
+mlflow
+evidently
+psycopg2-binary
+requests

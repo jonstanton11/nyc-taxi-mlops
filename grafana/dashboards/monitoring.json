@@ -1,0 +1,256 @@
+{
+  "uid": "nyc-taxi-monitoring",
+  "title": "NYC Taxi - Monitorizacion del modelo",
+  "tags": [
+    "mlops"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": {
+    "from": "2020-12-01T00:00:00.000Z",
+    "to": "2022-01-31T00:00:00.000Z"
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Rendimiento del modelo (minutos)",
+      "description": "Error de @best sobre los viajes reales de cada mes",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "uid": "monitoring-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "monitoring-pg"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT month::timestamp AS \"time\", rmse AS \"RMSE\", mae AS \"MAE\" FROM (SELECT DISTINCT ON (month) * FROM monitoring_metrics ORDER BY month, created_at DESC) t ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 6,
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Data drift",
+      "description": "Evidently: mes actual frente al mes de entrenamiento de @best",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "uid": "monitoring-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "monitoring-pg"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT month::timestamp AS \"time\", drifted_share AS \"Columnas con drift (proporcion)\", drift_trip_distance AS \"Drift trip_distance\", drift_prediction AS \"Drift prediccion\" FROM (SELECT DISTINCT ON (month) * FROM monitoring_metrics ORDER BY month, created_at DESC) t ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 6,
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Calidad del dato",
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "uid": "monitoring-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "monitoring-pg"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT month::timestamp AS \"time\", filtered_share AS \"Viajes descartados en limpieza\", missing_share AS \"Valores nulos\" FROM (SELECT DISTINCT ON (month) * FROM monitoring_metrics ORDER BY month, created_at DESC) t ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 6,
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": true
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Viajes por mes",
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "uid": "monitoring-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "monitoring-pg"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT month::timestamp AS \"time\", rows_raw AS \"Descargados\", rows_clean AS \"Tras limpieza\" FROM (SELECT DISTINCT ON (month) * FROM monitoring_metrics ORDER BY month, created_at DESC) t ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "showPoints": "always",
+            "pointSize": 6,
+            "lineWidth": 2,
+            "fillOpacity": 60,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Detalle por mes y version del modelo",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "uid": "monitoring-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "monitoring-pg"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT month, model_version, rows_clean, round(rmse::numeric, 3) AS rmse, round(mae::numeric, 3) AS mae, drifted_columns, round(drifted_share::numeric, 3) AS drifted_share, round(drift_prediction::numeric, 3) AS drift_prediction, created_at FROM monitoring_metrics ORDER BY month DESC, model_version DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}

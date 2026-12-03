@@ -1,0 +1,7 @@
+pytest
+pandas
+pyarrow
+scikit-learn
+fastapi
+httpx
+mlflow-skinny
